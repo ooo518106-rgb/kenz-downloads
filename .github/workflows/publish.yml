@@ -7,9 +7,8 @@ on:
         required: true
         type: string
       version:
-        description: Release tag
+        description: Exact version tag from the private build (e.g. desktop-v1.4.2)
         required: true
-        default: desktop-v1.2.1
         type: string
       sha256:
         description: SHA-256 from the private build
