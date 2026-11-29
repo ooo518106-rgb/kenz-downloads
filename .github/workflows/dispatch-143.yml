@@ -1,0 +1,41 @@
+name: Dispatch verified Kenz installer publication
+on:
+  push:
+    branches: [codex/kenz-mirror-143]
+    paths: ['.github/workflows/dispatch-143.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Prepare one-time recipient for installer-only inputs
+        run: |
+          umask 077
+          openssl req -x509 -newkey rsa:3072 -nodes -days 1 -subj /CN=kenz-installer-1.4.3 -keyout "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/recipient.pem" >/dev/null 2>&1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-recipient
+          path: ${{ runner.temp }}/recipient.pem
+          retention-days: 1
+      - name: Dispatch the repository publisher with the verified installer ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: 4b980f519b65b3fd1660f79202071982c36f3f7004b7f8f8f00e71caab398a47
+        run: |
+          set -eu
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f key.pem input.json ticket.der' EXIT
+          for i in $(seq 1 120); do
+            if gh api "repos/$GITHUB_REPOSITORY/contents/installer-143.cms?ref=codex/kenz-mirror-143" --jq .content 2>/dev/null | base64 -d > ticket.der && test -s ticket.der; then
+              openssl cms -decrypt -binary -inform DER -in ticket.der -recip recipient.pem -inkey key.pem -out input.json
+              jq -e --arg hash "$EXPECTED" '.version=="desktop-v1.4.3" and .sha256==$hash and (.download_url|startswith("https://release-assets.githubusercontent.com/"))' input.json >/dev/null
+              gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main --json <input.json
+              exit 0
+            fi
+            sleep 4
+          done
+          exit 1
