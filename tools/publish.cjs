@@ -31,6 +31,6 @@ const { execFileSync } = require('node:child_process');
     if (asset?.digest !== 'sha256:' + input.sha256) throw new Error('Version already exists with a different or missing installer; nothing overwritten');
     console.log('Verified existing public release ' + input.version); return;
   }
-  execFileSync('gh', ['release', 'create', input.version, 'Kenz-Setup.exe', 'SHA256SUMS.txt', '--repo', repo, '--title', 'كنز لويندوز ' + input.version.replace('desktop-v', ''), '--notes', 'تحميل كنز لويندوز بدون حساب GitHub. ثبّته فوق النسخة القديمة للمحافظة على بياناتك. المصدر الخاص بالتطوير منفصل عن هذا المستودع. تحقق من بصمة SHA-256 في الملف المرفق. تحديثات الواجهة تصل من موقع كنز عند الاتصال بالإنترنت.'], { stdio: 'inherit' });
+  execFileSync('gh', ['release', 'create', input.version, 'Kenz-Setup.exe', 'SHA256SUMS.txt', '--repo', repo, '--title', 'قيدكس Qaydix لويندوز ' + input.version.replace('desktop-v', ''), '--notes', 'نزّل قيدكس لويندوز بدون حساب GitHub. ثبّته فوق النسخة السابقة ليفتح حساباتك وبياناتك من مجلدها الحالي. بصمة SHA-256 في الملف المرفق. تصل تحديثات الواجهة من موقع قيدكس عند الاتصال بالإنترنت.'], { stdio: 'inherit' });
   console.log('Published verified Windows installer: ' + input.version + ', bytes=' + size);
 })().catch(error => { console.error(error.message); process.exitCode = 1; });

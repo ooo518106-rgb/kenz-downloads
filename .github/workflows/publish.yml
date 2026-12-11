@@ -1,4 +1,4 @@
-name: نشر مثبت كنز العام
+name: نشر مثبّت قيدكس العام
 on:
   workflow_dispatch:
     inputs:
